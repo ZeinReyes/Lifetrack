@@ -1,72 +1,88 @@
-const express = require('express');
-const router = express.Router();
-const { v4: uuidv4 } = require('uuid');
-const auth = require('../middleware/auth');
-const db = require('../database');
+import express from 'express';
+import { Habit, HabitLog } from '../models/index.js';
+import auth from '../middleware/auth.js';
 
-router.get('/', auth, (req, res) => {
+const router = express.Router();
+
+// GET /api/habits
+router.get('/', auth, async (req, res) => {
   try {
-    const habits = db.find('habits', h => h.userId === req.user.id && !h.isArchived);
-    const logs = db.find('habit_logs', l => l.userId === req.user.id);
-    const result = habits.map(h => ({ ...h, logs: logs.filter(l => l.habitId === h.id) }));
+    const habits = await Habit.find({ userId: req.user._id, isArchived: false });
+    const logs = await HabitLog.find({ userId: req.user._id });
+    const result = habits.map(h => ({
+      ...h.toObject(),
+      logs: logs.filter(l => l.habitId.toString() === h._id.toString()),
+    }));
     res.json(result);
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
 
-router.post('/', auth, (req, res) => {
+// POST /api/habits
+router.post('/', auth, async (req, res) => {
   try {
     const { name, description, category, color, icon, frequency, targetCount, unit } = req.body;
-    const habit = db.insert('habits', { id: uuidv4(), userId: req.user.id, name, description: description || '', category: category || 'Custom', color: color || '#6366f1', icon: icon || '⭐', frequency: frequency || 'daily', targetCount: targetCount || 1, unit: unit || 'times', currentStreak: 0, longestStreak: 0, totalCompletions: 0, isArchived: false, createdAt: new Date().toISOString() });
-    res.status(201).json({ ...habit, logs: [] });
+    const habit = await Habit.create({
+      userId: req.user._id, name, description, category, color, icon, frequency, targetCount, unit,
+    });
+    res.status(201).json({ ...habit.toObject(), logs: [] });
   } catch (err) { res.status(400).json({ message: err.message }); }
 });
 
-router.put('/:id', auth, (req, res) => {
+// PUT /api/habits/:id
+router.put('/:id', auth, async (req, res) => {
   try {
     const { name, description, category, color, icon, frequency, targetCount, unit } = req.body;
-    const habit = db.update('habits', h => h.id === req.params.id && h.userId === req.user.id, { name, description, category, color, icon, frequency, targetCount, unit });
-    const logs = db.find('habit_logs', l => l.habitId === req.params.id);
-    res.json({ ...habit, logs });
+    const habit = await Habit.findOneAndUpdate(
+      { _id: req.params.id, userId: req.user._id },
+      { name, description, category, color, icon, frequency, targetCount, unit },
+      { new: true }
+    );
+    const logs = await HabitLog.find({ habitId: req.params.id });
+    res.json({ ...habit.toObject(), logs });
   } catch (err) { res.status(400).json({ message: err.message }); }
 });
 
-router.delete('/:id', auth, (req, res) => {
+// DELETE /api/habits/:id
+router.delete('/:id', auth, async (req, res) => {
   try {
-    db.remove('habits', h => h.id === req.params.id && h.userId === req.user.id);
-    db.remove('habit_logs', l => l.habitId === req.params.id);
+    await Habit.findOneAndDelete({ _id: req.params.id, userId: req.user._id });
+    await HabitLog.deleteMany({ habitId: req.params.id });
     res.json({ message: 'Habit deleted' });
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
 
-router.post('/:id/log', auth, (req, res) => {
+// POST /api/habits/:id/log
+router.post('/:id/log', auth, async (req, res) => {
   try {
     const { date, completed, count, note } = req.body;
-    const habit = db.findOne('habits', h => h.id === req.params.id && h.userId === req.user.id);
+    const habit = await Habit.findOne({ _id: req.params.id, userId: req.user._id });
     if (!habit) return res.status(404).json({ message: 'Habit not found' });
 
-    db.upsert('habit_logs',
-      l => l.habitId === req.params.id && l.date === date,
-      { id: uuidv4(), habitId: req.params.id, userId: req.user.id, date, completed: !!completed, count: count || 0, note: note || '' }
+    await HabitLog.findOneAndUpdate(
+      { habitId: req.params.id, date },
+      { habitId: req.params.id, userId: req.user._id, date, completed: !!completed, count: count || 0, note: note || '' },
+      { upsert: true, new: true }
     );
 
     // Recalculate streak
-    const logs = db.find('habit_logs', l => l.habitId === req.params.id && l.completed)
-      .sort((a, b) => new Date(b.date) - new Date(a.date));
+    const logs = await HabitLog.find({ habitId: req.params.id, completed: true }).sort({ date: -1 });
     let streak = 0;
-    const today = new Date(); today.setHours(0,0,0,0);
+    const today = new Date(); today.setHours(0, 0, 0, 0);
     let check = new Date(today);
     for (const log of logs) {
-      const d = new Date(log.date); d.setHours(0,0,0,0);
+      const d = new Date(log.date); d.setHours(0, 0, 0, 0);
       if (d.getTime() === check.getTime()) { streak++; check.setDate(check.getDate() - 1); }
       else break;
     }
     const longest = Math.max(habit.longestStreak || 0, streak);
-    db.update('habits', h => h.id === req.params.id, { currentStreak: streak, longestStreak: longest, totalCompletions: logs.length });
-
-    const updatedHabit = db.findOne('habits', h => h.id === req.params.id);
-    const allLogs = db.find('habit_logs', l => l.habitId === req.params.id);
-    res.json({ ...updatedHabit, logs: allLogs });
+    const updatedHabit = await Habit.findByIdAndUpdate(
+      req.params.id,
+      { currentStreak: streak, longestStreak: longest, totalCompletions: logs.length },
+      { new: true }
+    );
+    const allLogs = await HabitLog.find({ habitId: req.params.id });
+    res.json({ ...updatedHabit.toObject(), logs: allLogs });
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
 
-module.exports = router;
+export default router;

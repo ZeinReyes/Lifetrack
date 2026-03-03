@@ -1,12 +1,13 @@
-const express = require('express');
-const cors = require('cors');
-const dotenv = require('dotenv');
-const rateLimit = require('express-rate-limit');
+import express from 'express';
+import cors from 'cors';
+import dotenv from 'dotenv';
+import rateLimit from 'express-rate-limit';
+import connectDB from './database.js';
 
 dotenv.config();
 
-// Initialize database first
-require('./database');
+// Connect to MongoDB
+connectDB();
 
 const app = express();
 
@@ -16,16 +17,26 @@ app.use(express.json({ limit: '10mb' }));
 const limiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 100 });
 app.use('/api/', limiter);
 
-app.use('/api/auth', require('./routes/auth'));
-app.use('/api/habits', require('./routes/habits'));
-app.use('/api/notes', require('./routes/notes'));
-app.use('/api/goals', require('./routes/goals'));
-app.use('/api/tasks', require('./routes/tasks'));
-app.use('/api/finance', require('./routes/finance'));
-app.use('/api/journal', require('./routes/journal'));
-app.use('/api/dashboard', require('./routes/dashboard'));
+// Routes
+import authRoutes      from './routes/auth.js';
+import habitRoutes     from './routes/habits.js';
+import noteRoutes      from './routes/notes.js';
+import goalRoutes      from './routes/goals.js';
+import taskRoutes      from './routes/tasks.js';
+import financeRoutes   from './routes/finance.js';
+import journalRoutes   from './routes/journal.js';
+import dashboardRoutes from './routes/dashboard.js';
 
-app.get('/api/health', (req, res) => res.json({ status: 'ok', db: 'sqlite', timestamp: new Date() }));
+app.use('/api/auth',      authRoutes);
+app.use('/api/habits',    habitRoutes);
+app.use('/api/notes',     noteRoutes);
+app.use('/api/goals',     goalRoutes);
+app.use('/api/tasks',     taskRoutes);
+app.use('/api/finance',   financeRoutes);
+app.use('/api/journal',   journalRoutes);
+app.use('/api/dashboard', dashboardRoutes);
+
+app.get('/api/health', (req, res) => res.json({ status: 'ok', db: 'mongodb', timestamp: new Date() }));
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));

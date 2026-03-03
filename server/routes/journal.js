@@ -1,36 +1,46 @@
-const express = require('express');
-const router = express.Router();
-const { v4: uuidv4 } = require('uuid');
-const auth = require('../middleware/auth');
-const db = require('../database');
+import express from 'express';
+import { JournalEntry } from '../models/index.js';
+import auth from '../middleware/auth.js';
 
-router.get('/', auth, (req, res) => {
+const router = express.Router();
+
+// GET /api/journal
+router.get('/', auth, async (req, res) => {
   try {
-    const entries = db.find('journal_entries', e => e.userId === req.user.id).sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 50);
+    const entries = await JournalEntry.find({ userId: req.user._id }).sort({ date: -1 }).limit(50);
     res.json(entries);
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
 
-router.post('/', auth, (req, res) => {
+// POST /api/journal
+router.post('/', auth, async (req, res) => {
   try {
     const { title, content, mood, tags, gratitude, date } = req.body;
-    const entry = db.insert('journal_entries', { id: uuidv4(), userId: req.user.id, title: title || '', content, mood: mood || 'okay', tags: tags || [], gratitude: gratitude || [], date: date || new Date().toISOString(), createdAt: new Date().toISOString() });
+    const entry = await JournalEntry.create({
+      userId: req.user._id, title, content, mood, tags, gratitude, date,
+    });
     res.status(201).json(entry);
   } catch (err) { res.status(400).json({ message: err.message }); }
 });
 
-router.put('/:id', auth, (req, res) => {
+// PUT /api/journal/:id
+router.put('/:id', auth, async (req, res) => {
   try {
-    const entry = db.update('journal_entries', e => e.id === req.params.id && e.userId === req.user.id, req.body);
+    const entry = await JournalEntry.findOneAndUpdate(
+      { _id: req.params.id, userId: req.user._id },
+      req.body,
+      { new: true }
+    );
     res.json(entry);
   } catch (err) { res.status(400).json({ message: err.message }); }
 });
 
-router.delete('/:id', auth, (req, res) => {
+// DELETE /api/journal/:id
+router.delete('/:id', auth, async (req, res) => {
   try {
-    db.remove('journal_entries', e => e.id === req.params.id && e.userId === req.user.id);
+    await JournalEntry.findOneAndDelete({ _id: req.params.id, userId: req.user._id });
     res.json({ message: 'Entry deleted' });
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
 
-module.exports = router;
+export default router;

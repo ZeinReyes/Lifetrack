@@ -1,35 +1,46 @@
-const express = require('express');
-const router = express.Router();
-const { v4: uuidv4 } = require('uuid');
-const auth = require('../middleware/auth');
-const db = require('../database');
+import express from 'express';
+import { Goal } from '../models/index.js';
+import auth from '../middleware/auth.js';
 
-router.get('/', auth, (req, res) => {
+const router = express.Router();
+
+// GET /api/goals
+router.get('/', auth, async (req, res) => {
   try {
-    res.json(db.find('goals', g => g.userId === req.user.id && !g.isArchived).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)));
+    const goals = await Goal.find({ userId: req.user._id, isArchived: false }).sort({ createdAt: -1 });
+    res.json(goals);
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
 
-router.post('/', auth, (req, res) => {
+// POST /api/goals
+router.post('/', auth, async (req, res) => {
   try {
     const { title, description, category, targetDate, progress, status, priority, color, milestones, notes } = req.body;
-    const goal = db.insert('goals', { id: uuidv4(), userId: req.user.id, title, description: description || '', category: category || 'Personal', targetDate: targetDate || null, progress: progress || 0, status: status || 'not-started', priority: priority || 'medium', color: color || '#6366f1', milestones: milestones || [], notes: notes || '', isArchived: false, createdAt: new Date().toISOString() });
+    const goal = await Goal.create({
+      userId: req.user._id, title, description, category, targetDate, progress, status, priority, color, milestones, notes,
+    });
     res.status(201).json(goal);
   } catch (err) { res.status(400).json({ message: err.message }); }
 });
 
-router.put('/:id', auth, (req, res) => {
+// PUT /api/goals/:id
+router.put('/:id', auth, async (req, res) => {
   try {
-    const goal = db.update('goals', g => g.id === req.params.id && g.userId === req.user.id, req.body);
+    const goal = await Goal.findOneAndUpdate(
+      { _id: req.params.id, userId: req.user._id },
+      req.body,
+      { new: true }
+    );
     res.json(goal);
   } catch (err) { res.status(400).json({ message: err.message }); }
 });
 
-router.delete('/:id', auth, (req, res) => {
+// DELETE /api/goals/:id
+router.delete('/:id', auth, async (req, res) => {
   try {
-    db.remove('goals', g => g.id === req.params.id && g.userId === req.user.id);
+    await Goal.findOneAndDelete({ _id: req.params.id, userId: req.user._id });
     res.json({ message: 'Goal deleted' });
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
 
-module.exports = router;
+export default router;
