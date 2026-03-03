@@ -1,0 +1,122 @@
+{
+  "users": [
+    {
+      "id": "9a30602a-40f1-4417-ae90-9590780f2d4b",
+      "name": "Zein Benedict Reyes",
+      "email": "zbcreyes@gmail.com",
+      "password": "$2a$12$f4sVjzHIeZRQxI.1eVIaMO4XkVirgA60eQjkUNjccteKPltSFb70i",
+      "avatar": "",
+      "theme": "dark",
+      "createdAt": "2026-03-03T09:20:07.521Z",
+      "lastLogin": "2026-03-03T09:20:37.925Z"
+    }
+  ],
+  "habits": [
+    {
+      "id": "140333fa-089f-42e3-b417-31ecf413519c",
+      "userId": "9a30602a-40f1-4417-ae90-9590780f2d4b",
+      "name": "fadsfasdfas",
+      "description": "",
+      "category": "Health & Fitness",
+      "color": "#6366f1",
+      "icon": "⭐",
+      "frequency": "daily",
+      "targetCount": "8",
+      "unit": "times",
+      "currentStreak": 0,
+      "longestStreak": 9,
+      "totalCompletions": 0,
+      "isArchived": false,
+      "createdAt": "2026-03-03T09:20:55.559Z"
+    }
+  ],
+  "habit_logs": [
+    {
+      "id": "7495a13a-2445-43e6-8f47-763191d1ac69",
+      "habitId": "140333fa-089f-42e3-b417-31ecf413519c",
+      "userId": "9a30602a-40f1-4417-ae90-9590780f2d4b",
+      "date": "2026-03-02",
+      "completed": false,
+      "count": 0,
+      "note": ""
+    },
+    {
+      "id": "f335d067-bd91-4819-a90e-f6c10562be15",
+      "habitId": "140333fa-089f-42e3-b417-31ecf413519c",
+      "userId": "9a30602a-40f1-4417-ae90-9590780f2d4b",
+      "date": "2026-03-03",
+      "completed": false,
+      "count": 0,
+      "note": ""
+    },
+    {
+      "id": "a3cd7580-c122-4936-8fa5-cae937332bfe",
+      "habitId": "140333fa-089f-42e3-b417-31ecf413519c",
+      "userId": "9a30602a-40f1-4417-ae90-9590780f2d4b",
+      "date": "2026-02-23",
+      "completed": false,
+      "count": 0,
+      "note": ""
+    },
+    {
+      "id": "a0bf03c8-1942-45a5-87a4-f2afd4f14800",
+      "habitId": "140333fa-089f-42e3-b417-31ecf413519c",
+      "userId": "9a30602a-40f1-4417-ae90-9590780f2d4b",
+      "date": "2026-02-24",
+      "completed": false,
+      "count": 0,
+      "note": ""
+    },
+    {
+      "id": "ab771f90-5db2-4535-af9c-4b1585dcaab8",
+      "habitId": "140333fa-089f-42e3-b417-31ecf413519c",
+      "userId": "9a30602a-40f1-4417-ae90-9590780f2d4b",
+      "date": "2026-02-25",
+      "completed": false,
+      "count": 0,
+      "note": ""
+    },
+    {
+      "id": "7edfc817-3512-43ee-a157-6852b46778ad",
+      "habitId": "140333fa-089f-42e3-b417-31ecf413519c",
+      "userId": "9a30602a-40f1-4417-ae90-9590780f2d4b",
+      "date": "2026-02-26",
+      "completed": false,
+      "count": 0,
+      "note": ""
+    },
+    {
+      "id": "b43d47a3-998e-4416-a977-d48d2a47d733",
+      "habitId": "140333fa-089f-42e3-b417-31ecf413519c",
+      "userId": "9a30602a-40f1-4417-ae90-9590780f2d4b",
+      "date": "2026-02-27",
+      "completed": false,
+      "count": 0,
+      "note": ""
+    },
+    {
+      "id": "9299cb41-d8c5-4bac-bb49-87d12aed12e7",
+      "habitId": "140333fa-089f-42e3-b417-31ecf413519c",
+      "userId": "9a30602a-40f1-4417-ae90-9590780f2d4b",
+      "date": "2026-02-28",
+      "completed": false,
+      "count": 0,
+      "note": ""
+    },
+    {
+      "id": "7407faf5-a835-4ee6-bd4e-58657de132d6",
+      "habitId": "140333fa-089f-42e3-b417-31ecf413519c",
+      "userId": "9a30602a-40f1-4417-ae90-9590780f2d4b",
+      "date": "2026-03-01",
+      "completed": false,
+      "count": 0,
+      "note": ""
+    }
+  ],
+  "tasks": [],
+  "notes": [],
+  "goals": [],
+  "transactions": [],
+  "budgets": [],
+  "journal_entries": []
+}
